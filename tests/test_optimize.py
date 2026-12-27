@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import subprocess
+import sys
 from collections.abc import Callable, Iterable
 from concurrent.futures import Executor
 from dataclasses import replace
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -158,3 +161,21 @@ def test_impossible_guesses_do_not_stop_the_search() -> None:
     assert (
         shape_opt.evaluate((replace(library.teardrop(), points=((0, 0), (1, 1))), Setup())) is None
     )
+
+
+def test_worker_processes_start_while_the_app_owns_the_screen(tmp_path: Path) -> None:
+    """Textual swaps sys.stderr for an object whose fileno() is -1; workers must still start."""
+    script = tmp_path / "go.py"
+    script.write_text(
+        "import io, sys\n"
+        "from slipstream.optimize.shape_opt import make_pool\n"
+        "class Hidden(io.StringIO):\n"
+        "    def fileno(self):\n"
+        "        return -1\n"
+        "if __name__ == '__main__':\n"
+        "    sys.stderr = Hidden()\n"
+        "    with make_pool(1) as pool:\n"
+        "        print(list(pool.map(abs, [-3, 4])))\n"
+    )
+    out = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, timeout=60)
+    assert out.stdout.strip() == "[3, 4]"

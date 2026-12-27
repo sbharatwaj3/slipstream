@@ -94,8 +94,8 @@ The tests check it against textbook flows:
 | --- | --- | --- | --- |
 | Pipe flow profile | a parabola | within 0.1 % | 0.5 % |
 | Lid-driven box, Re 100 | Ghia et al., 1982 | within 0.006 of lid speed | 0.015 |
-| Round pole, Re 100: swirl rate | 0.165 | @ST@ | 4 % |
-| Round pole, Re 100: drag | 1.33 to 1.40 | @CD@ | 10 % |
+| Round pole, Re 100: swirl rate | 0.165 | 0.168 | 4 % |
+| Round pole, Re 100: drag | 1.33 to 1.40 | 1.42 | 10 % |
 
 The pole's drag reads a few percent high because a circle drawn on square graph paper has
 bumpy edges.
@@ -115,7 +115,7 @@ bumpy edges.
 
 Running the tunnel takes a few seconds, which is too slow for a game. So the game also has a
 quick guesser, trained on 240 real tunnel runs of different cars. On 40 cars it had never seen,
-its drag guess was off by @DRAGERR@ on average. Your own tunnel tests are added to what it knows.
+its drag guess was off by 4 % on average. Your own tunnel tests are added to what it knows.
 
 ## Add a track
 
