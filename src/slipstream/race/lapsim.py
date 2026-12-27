@@ -145,7 +145,7 @@ def simulate_race(spec: CarSpec, track: Track, laps: int | None = None, stops: i
     age = np.concatenate([np.arange(b - a) for a, b in itertools.pairwise(edges)])
     fuel = burn * (laps - np.arange(laps))
     ages = np.unique(np.linspace(0, age.max(), 4)) if age.max() else np.array([0.0])
-    fuels = np.array([fuel.min(), fuel.max()]) if laps > 1 else np.array([fuel[0]])
+    fuels = np.unique([fuel.min(), fuel.max()])
     grid = np.array([
         [simulate_lap(
             replace(spec, mass=spec.mass + f, grip=spec.grip * float(tyre_grip(a, spec.tyre_wear))),

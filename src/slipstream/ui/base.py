@@ -8,7 +8,7 @@ from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.screen import Screen
 
-from slipstream.ui.widgets import Banner, HelpBox, KeyBar
+from slipstream.ui.widgets import Banner, HelpBox, KeyBar, key_name
 
 if TYPE_CHECKING:
     from slipstream.ui.app import SlipstreamApp
@@ -20,6 +20,17 @@ ALWAYS = [
 ]
 
 
+def pair(
+    down: str, up: str, action: str, less: object, more: object, label: str, tip: str = ""
+) -> list[Binding]:
+    """Two keys that do the same thing in opposite directions, shown as one hint."""
+    shown = f"{key_name(down)}/{key_name(up)}"
+    return [
+        Binding(up, f"{action}({more!r})", label, key_display=shown, tooltip=tip),
+        Binding(down, f"{action}({less!r})", label, show=False),
+    ]
+
+
 class SlipScreen(Screen[None]):
     """Header line on top, content in the middle, key hints at the bottom."""
 
@@ -27,6 +38,7 @@ class SlipScreen(Screen[None]):
     WHAT: ClassVar[str] = ""
     GUIDE: ClassVar[str] = ""
     KEYS: ClassVar[list[Binding]] = []
+    AUTO_FOCUS = ""
 
     DEFAULT_CSS = """
     SlipScreen .side { width: 40; height: 1fr; padding: 0 1; border-left: tall $panel; }

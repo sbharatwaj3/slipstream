@@ -76,7 +76,7 @@ def test_screen_png_shows_braille_dots(tmp_path: Path) -> None:
     assert red == [(3, 5)]
 
 
-# ---- HTML ----------------------------------------------------------------------------
+# ---- HTML ----
 
 
 class Reader(HTMLParser):
@@ -110,7 +110,7 @@ def test_charts_cope_with_little_data() -> None:
     assert "-20%" in report.bar_chart([("a", 1.2), ("b", -0.2)])
 
 
-# ---- STL ------------------------------------------------------------------------------
+# ---- STL ----
 
 
 def read_stl(path: Path) -> np.ndarray:
@@ -154,7 +154,7 @@ def test_stl_refuses_bad_input() -> None:
         stl.extrude(np.array([[0, 0], [1, 1], [1, 0], [0, 1]]), 10, 10)
 
 
-# ---- photos ------------------------------------------------------------------------------
+# ---- photos ----
 
 
 def test_photo_fits_and_keeps_its_shape(tmp_path: Path) -> None:

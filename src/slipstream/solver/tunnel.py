@@ -49,7 +49,6 @@ class TunnelConfig:
     body_force: float = 0.0
     kick: float = 0.0
     sponge: float = 0.08
-    ghost_floor: float = 0.5
     precision: Literal["f4", "f8"] = "f4"
 
     def __post_init__(self) -> None:
@@ -233,7 +232,7 @@ class Tunnel:
         self._gain = gain.astype(self.dtype)
         self._tau = tau.astype(self.dtype)
         self._smag = self.dtype(18 * np.sqrt(2) * cfg.smagorinsky**2)
-        self._s_q = self.dtype(kernels.heat_flux_rate(cfg.tau, cfg.ghost_floor))
+        self._s_q = self.dtype(kernels.heat_flux_rate(cfg.tau))
         self._u_in = np.full(ny, cfg.u0, dtype=self.dtype)
         self._link_acc = np.zeros((count, 2))
         self._row_force = np.zeros(

@@ -134,6 +134,7 @@ def render_flow(
         rgb = colormaps.colourise(cp, -1.6, 1.6, colormaps.diverging(palette))
     elif view == "vorticity":
         w = analysis.vorticity(ux, uy)[pick] * ny / u0 / 14
+        w = np.sign(w) * np.maximum(np.abs(w) - 0.02, 0)  # hide spin too faint to matter
         rgb = colormaps.colourise(np.sign(w) * np.abs(w) ** 0.6, -1, 1,
                                   colormaps.diverging(palette))  # fmt: skip
     else:

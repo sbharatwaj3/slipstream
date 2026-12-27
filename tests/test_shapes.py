@@ -157,7 +157,7 @@ def test_flipping_twice_is_the_same_shape() -> None:
     assert np.allclose(shape.flipped().flipped().array, shape.array, atol=1e-5)
 
 
-# ---- placing in the tunnel ----------------------------------------------------
+# ---- placing in the tunnel ----
 
 
 def test_nose_up_means_the_tail_drops() -> None:
@@ -195,7 +195,7 @@ def test_empty_scene() -> None:
     assert not rasterise([], Setup()).labels.any()
 
 
-# ---- importing ------------------------------------------------------------------
+# ---- importing ----
 
 
 def test_svg_lines_and_relative_moves() -> None:

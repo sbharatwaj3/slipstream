@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from typing import Any
 
 from rich.markup import escape as rich_escape
 from textual.app import ComposeResult
@@ -36,23 +35,40 @@ class KeyBar(Static):
     """Always-visible list of keys that work on this screen. You can click them too."""
 
     DEFAULT_CSS = """
-    KeyBar { dock: bottom; height: auto; max-height: 4; padding: 0 1;
-             background: $panel; color: $text; }
+    KeyBar { dock: bottom; height: auto; max-height: 5; padding: 0 1;
+             background: $panel; color: $text; link-color: $text; link-style: none;
+             link-background-hover: $primary; link-color-hover: $text; }
     """
 
     def __init__(self, bindings: Sequence[Binding]) -> None:
         super().__init__(markup=True)
         self._bindings_shown = [b for b in bindings if b.show]
+        self.lines: list[str] = []
 
-    def on_mount(self) -> None:
-        parts = []
+    def on_resize(self) -> None:
+        self.lay_out()
+
+    def lay_out(self) -> None:
+        """Wrap by hand so a key never gets parted from its meaning."""
+        room = max(20, self.content_size.width)
+        rows: list[list[str]] = [[]]
+        plain_rows: list[str] = [""]
+        used = 0
         for b in self._bindings_shown:
+            name = b.key_display or key_name(b.key)
+            width = len(name) + 1 + len(b.description)
+            if used and used + 2 + width > room:
+                rows.append([])
+                plain_rows.append("")
+                used = 0
             action = b.action if "." in b.action.split("(")[0] else f"screen.{b.action}"
-            shown = (b.key_display or key_name(b.key)).replace("[", "\\[")
-            # Non-breaking spaces keep a key and its meaning on the same line.
-            label = b.description.replace(" ", "\u00a0")
-            parts.append(f"[@click={action}][b $accent]{shown}[/]\u00a0{label}[/]")
-        self.update("  ".join(parts))
+            shown = name.replace("[", "\\[")
+            rows[-1].append(f"[@click={action}][b $accent]{shown}[/] {b.description}[/]")
+            plain_rows[-1] += ("  " if used else "") + f"{name} {b.description}"
+            used += width + (2 if used else 0)
+        if plain_rows != self.lines:
+            self.lines = plain_rows
+            self.update("\n".join("  ".join(row) for row in rows))
 
 
 class Banner(Static):
@@ -94,7 +110,7 @@ class HelpBox(ModalScreen[None]):
         lines = [f"[b $accent]{plain(self.title_text)}[/]", "", plain(self.what), "",
                  plain(self.body.strip()), "", "[b]Keys[/]"]  # fmt: skip
         for b in self.keys:
-            if b.description:
+            if b.show and b.description:
                 shown = plain(b.key_display or key_name(b.key)).replace("[", "\\[")
                 lines.append(f"  [b $accent]{shown:<12}[/] {plain(b.tooltip or b.description)}")
         lines += ["", "[dim]Press Esc to close.[/]"]
@@ -197,6 +213,3 @@ def bar(value: float, low: float, high: float, width: int = 20) -> str:
 
 def stars(count: int, total: int = 3) -> str:
     return "★" * count + "☆" * (total - count)
-
-
-Anything = Any

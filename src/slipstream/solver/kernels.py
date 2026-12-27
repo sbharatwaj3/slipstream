@@ -38,14 +38,19 @@ W = np.array([4 / 9] + [1 / 9] * 4 + [1 / 36] * 4, dtype=np.float64)
 
 # MRT relaxation rates for the energy moments. The heat-flux rate is chosen per run.
 S_E, S_EPS = 1.4, 1.4
+SPEED_GUARD = 1.5 * 0.25**2
 
 
-def heat_flux_rate(tau: float, floor: float = 0.5) -> float:
-    """The "magic" rate that puts bounce-back walls exactly halfway between cells.
+def heat_flux_rate(tau: float) -> float:
+    """Pick the relaxation rate for the heat-flux moments from the air's thickness.
 
-    Very thin air would need a rate near zero, which rings; ``floor`` keeps it calm.
+    Thick air (tau above 0.54) gets the "magic" rate, which puts bounce-back walls
+    exactly halfway between cells. In thin air that rate lets a checkerboard ripple
+    grow, so we slide over to 1.6, which stays quiet up to Reynolds 100,000.
     """
-    return max(floor, 1.0 / (0.5 + 3.0 / 16.0 / (tau - 0.5)))
+    magic = 1.0 / (0.5 + 3.0 / 16.0 / (tau - 0.5))
+    thick = min(1.0, max(0.0, (tau - 0.515) / 0.025))
+    return magic * thick + 1.6 * (1 - thick)
 
 
 @njit(inline=True)
@@ -97,6 +102,9 @@ def _collide(
     pxy = n5 - n6 + n7 - n8
     stress = np.sqrt(pxx * pxx + pyy * pyy + (one + one) * pxy * pxy)
     tau_eff = (tau + np.sqrt(tau * tau + smag * stress * inv)) * (one / 2)
+    # Safety cushion: past a quarter of a cell per step (three times tunnel speed) the
+    # method nears its speed limit, so thicken the air there before it can blow up.
+    tau_eff = tau_eff + one * 6 * np.maximum(usq - one * SPEED_GUARD, one * 0)
     om = one / tau_eff
     if not mrt:
         return (

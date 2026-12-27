@@ -43,7 +43,7 @@ def aero(design: CarDesign) -> tuple[float, float, float]:
     return g.drag, g.downforce, g.balance
 
 
-# ---- lap sim against hand sums ------------------------------------------------------
+# ---- lap sim against hand sums ----
 
 
 def test_corner_speed_without_aero_by_hand() -> None:
@@ -173,7 +173,7 @@ def test_older_tyres_never_grip_better(a: float, b: float, wear: float) -> None:
     assert lapsim.tyre_grip(b, wear) <= lapsim.tyre_grip(a, wear) + 1e-12
 
 
-# ---- tracks -----------------------------------------------------------------------------
+# ---- tracks ----
 
 
 @given(seed=st.integers(0, 100_000), twist=st.floats(0, 1))
@@ -220,6 +220,14 @@ def test_hand_drawn_track() -> None:
         track.from_drawing("Few", pts[:3])
 
 
+def test_the_track_in_the_readme_works(tmp_path: Path) -> None:
+    text = (Path(__file__).parents[1] / "README.md").read_text()
+    file = tmp_path / "readme.json"
+    file.write_text(text.split("```json")[1].split("```")[0])
+    t = track.load_file(file)
+    assert t.name == "Back Garden Ring" and 2500 < t.length < 5000
+
+
 def test_track_files(tmp_path: Path) -> None:
     t = track.generate(9)
     file = tmp_path / "t.json"
@@ -230,7 +238,7 @@ def test_track_files(tmp_path: Path) -> None:
         track.load_file(file)
 
 
-# ---- car ------------------------------------------------------------------------------------
+# ---- car ----
 
 
 @given(VECTORS)
@@ -268,7 +276,7 @@ def test_impossible_cars_are_refused(bad: str) -> None:
         CarSpec(**{bad: 0})
 
 
-# ---- budget -----------------------------------------------------------------------------------
+# ---- budget ----
 
 
 @given(
@@ -322,7 +330,7 @@ def test_upgrades_cost_more_each_time_and_run_out(upgrade: object) -> None:
     )
 
 
-# ---- campaign ------------------------------------------------------------------------------------
+# ---- campaign ----
 
 
 def test_there_are_twelve_different_challenges() -> None:
@@ -380,7 +388,7 @@ def test_different_days_differ() -> None:
     assert len({c.tracks for c in days}) == 5
 
 
-# ---- season --------------------------------------------------------------------------------------------
+# ---- season ----
 
 
 def test_season_calendar() -> None:
@@ -418,7 +426,7 @@ def test_slower_teams_get_more_tunnel_time() -> None:
     assert list(season.PRIZES) == sorted(season.PRIZES, reverse=True)
 
 
-# ---- chase ---------------------------------------------------------------------------------------------
+# ---- chase ----
 
 
 @given(a=st.floats(0, 300), b=st.floats(0, 300))

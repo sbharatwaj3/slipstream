@@ -27,6 +27,7 @@ def demo_tunnel() -> Tunnel:
 
 def warm_up() -> None:
     """Compile (or load from cache) every fast routine once."""
+    lap_seconds()
     tunnel = demo_tunnel()
     tunnel.step(2)
     smoke = Smoke(400, 160)
@@ -55,6 +56,20 @@ def solver_speed(steps: int = 400, steps_per_frame: int = 20) -> SolverSpeed:
     return SolverSpeed(steps / took, steps * cells / took / 1e6, 1 / per_frame)
 
 
+def lap_seconds() -> float:
+    """Time for one full lap simulation, averaged over a few laps."""
+    from slipstream.race.car import CarSpec
+    from slipstream.race.lapsim import simulate_lap
+    from slipstream.race.track import generate
+
+    track = generate(3)
+    simulate_lap(CarSpec(), track)
+    start = time.perf_counter()
+    for k in range(10):
+        simulate_lap(CarSpec(drag_area=1 + k / 100), track)
+    return (time.perf_counter() - start) / 10
+
+
 def report() -> str:
     speed = solver_speed()
     engine = "Numba (fast)" if HAVE_NUMBA else "NumPy fallback (slower)"
@@ -65,5 +80,6 @@ def report() -> str:
             f"Solver:          {speed.steps_per_second:,.0f} steps per second",
             f"                 {speed.million_cells_per_second:,.0f} million cells per second",
             f"Pictures:        {speed.frames_per_second:,.0f} per second at 20 steps each",
+            f"Lap simulation:  {lap_seconds() * 1000:,.1f} milliseconds",
         ]
     )

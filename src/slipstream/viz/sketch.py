@@ -103,7 +103,8 @@ def draw_car(design: CarDesign, cols: int, rows: int, colour: RGB = INK) -> Fram
     for wheel in design.wheels():
         dots.line(e.dots(wheel.outline()), DIM, closed=True)
         hub = np.array([[wheel.x, wheel.y]])
-        dots.plot(*e.dots(hub).T, DIM)
+        at = e.dots(hub)
+        dots.plot(at[:, 0], at[:, 1], DIM)
     for part in design.parts():
         dots.line(e.dots(part.outline), ACCENT if "wing" in part.name else colour, closed=True)
     y = e.dots(np.array([[0, road]]))[0, 1]
@@ -139,5 +140,5 @@ def draw_track(
     marks = [(0.0, "▮", (255, 255, 255)), *markers]
     for distance, text, colour in marks:
         x, y = p[int(distance / track.step) % len(p)]
-        frame.text(int(x // 2), int(y // 4), text, colour)  # type: ignore[arg-type]
+        frame.text(int(x // 2), int(y // 4), text, colour)
     return frame

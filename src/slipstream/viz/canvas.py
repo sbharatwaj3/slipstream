@@ -129,6 +129,11 @@ class Series:
     dots_only: bool = False
 
 
+def _tidy(value: float) -> str:
+    """A short number without 1e+03 style for everyday sizes."""
+    return f"{value:.0f}" if abs(value) >= 100 else f"{value:.3g}"
+
+
 def chart(
     series: Iterable[Series], width: int, height: int, *, title: str = "", x_label: str = "",
     y_label: str = "", bg: RGB = (10, 13, 20), zero_line: bool = False,
@@ -185,8 +190,8 @@ def chart(
     frame.text(left - 1, top + dots.rows, "└" + "─" * dots.cols, dim)
     for value, row in ((y1, 0), ((y0 + y1) / 2, dots.rows // 2), (y0, dots.rows - 1)):
         frame.text(0, top + row, f"{value:>7.3g}", dim)
-    frame.text(left, height - 1, f"{x0:.3g}", dim)
-    end = f"{x1:.3g}"
+    frame.text(left, height - 1, _tidy(x0), dim)
+    end = _tidy(x1)
     frame.text(width - len(end) - 1, height - 1, end, dim)
     frame.text(left + max(6, (dots.cols - len(x_label)) // 2), height - 1, x_label, dim)
     frame.text(0, 1, y_label, dim)

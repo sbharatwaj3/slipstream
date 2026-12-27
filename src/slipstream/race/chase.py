@@ -119,13 +119,11 @@ class Chase:
         push = min(power / v, 0.62 * self.you.grip * self.you.mass * 9.81)
         self.speed = min(v + (push - drag) / self.you.mass * dt, limit)
         advance = self.speed * dt
-        if self.tucked and gap >= 0 and gap - advance < CAR_LENGTH * 0.3:
+        room = gap - CAR_LENGTH * 0.3
+        if self.tucked and gap >= 0 and advance > room:
             # Tucked right up behind: you cannot drive through the other car.
-            room = max(0.0, gap - CAR_LENGTH * 0.3)
-            leader_step = self._at(self._leader_lap.speed, self.leader_distance) * dt
-            if advance > room + leader_step:
-                advance = room + leader_step
-                self.speed = advance / dt
+            advance = max(0.0, room)
+            self.speed = self._at(self._leader_lap.speed, self.leader_distance)
         self.your_distance += advance
         self._comment()
 

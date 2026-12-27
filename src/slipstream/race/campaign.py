@@ -236,7 +236,7 @@ CHALLENGES: tuple[Challenge, ...] = (
         "twisty-business", "Twisty Business",
         "Find the fastest rear wing angle for a twisty track with small engines (45 % power). "
         "Only that dial moves.",
-        "Too flat and you slide; too steep and the engine cannot drag it along. The best is between.",
+        "Too flat and you slide; too steep and the engine cannot pull it along.",
         "lap", (109.41, 109.2, 109.06), (TrackPlan(11, 0.7, name="Knotweed Lanes"),),
         Rules(power=0.45, free=("rear_wing",)),
     ),
@@ -262,7 +262,8 @@ CHALLENGES: tuple[Challenge, ...] = (
         "hot-day", "Hot Day",
         "A heat wave. If the engine cannot breathe it loses power.",
         "Cooling costs drag, but a cooked engine costs more.",
-        "lap", (82.26, 80.02, 78.41), (TrackPlan(42, 0.35, name="Saltbox Sands"),), Rules(heat=0.45),
+        "lap", (82.26, 80.02, 78.41), (TrackPlan(42, 0.35, name="Saltbox Sands"),),
+        Rules(heat=0.45),
     ),
     Challenge(
         "no-wings", "No Wings Allowed",

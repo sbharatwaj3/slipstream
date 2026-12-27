@@ -90,7 +90,7 @@ def test_results_survive_saving(wing: tuple[AeroResult, FlowPicture]) -> None:
     assert AeroResult.from_dict(wing[0].to_dict()) == wing[0]
 
 
-# ---- lab cache ---------------------------------------------------------------------
+# ---- lab cache ----
 
 
 def test_lab_remembers_runs(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -124,7 +124,7 @@ def test_testing_a_car_teaches_the_fast_model(home: Path, monkeypatch: pytest.Mo
     store.close()
 
 
-# ---- surrogate -----------------------------------------------------------------------------
+# ---- surrogate ----
 
 
 def test_surrogate_is_accurate_on_cars_it_never_saw() -> None:
@@ -171,7 +171,7 @@ def test_surrogate_knows_the_basics() -> None:
     )
 
 
-# ---- sweeps and stall ------------------------------------------------------------------------
+# ---- sweeps and stall ----
 
 
 def test_angle_lists() -> None:
@@ -225,7 +225,7 @@ def test_real_sweep_shows_more_lift_with_angle_then_rising_drag() -> None:
     assert drag[3] > 2 * drag[0]
 
 
-# ---- explanations --------------------------------------------------------------------------------
+# ---- explanations ----
 
 
 @pytest.mark.parametrize(
@@ -279,7 +279,7 @@ def test_lap_comparison(new: float, word: str) -> None:
     assert word in why.compare_lap(91.0, new)
 
 
-# ---- 3D slices --------------------------------------------------------------------------------------
+# ---- 3D slices ----
 
 
 def test_slices_taper_twist_and_add_up() -> None:

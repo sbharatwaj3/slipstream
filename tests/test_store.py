@@ -61,8 +61,8 @@ def test_current_saves_round_trip(
 @pytest.mark.parametrize(
     "bad",
     [{}, {"version": 0}, {"version": "3"}, {"version": True}, {"version": 99}, {"version": 1},
-     {"version": 2, "design": 5}, {"version": 1, "car": [1], "stars": {}, "team_name": "", "cash": 0},
-     {"version": 3}],
+     {"version": 2, "design": 5}, {"version": 3},
+     {"version": 1, "car": [1], "stars": {}, "team_name": "", "cash": 0}],
 )  # fmt: skip
 def test_damaged_saves_say_so(bad: dict) -> None:
     with pytest.raises(SaveError):

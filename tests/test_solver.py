@@ -297,7 +297,7 @@ def test_body_can_change_mid_run() -> None:
     assert np.isfinite(t.state()).all()
 
 
-# ---- analysis ---------------------------------------------------------------
+# ---- analysis ----
 
 
 @given(
@@ -361,3 +361,35 @@ def test_wake_measures() -> None:
     solid = np.zeros((10, 10), dtype=bool)
     assert analysis.wake_height(ux, solid, 0.1, 7) == 3
     assert analysis.recirculation_area(ux, solid) == 1
+
+
+@pytest.mark.parametrize("angle", [20, 35])
+def test_nasty_shapes_at_extreme_speed_stay_stable(angle: int) -> None:
+    """A thin tilted plate over a pole beside a moving floor, in very thin air."""
+    ny, nx = 160, 400
+    ys, xs = np.mgrid[0:ny, 0:nx]
+    a, x, y = np.radians(angle), xs - 120, ys - 60
+    along, across = x * np.cos(a) - y * np.sin(a), x * np.sin(a) + y * np.cos(a)
+    labels = ((abs(along) < 40) & (abs(across) < 2)).astype(np.int64)
+    labels[(xs - 120) ** 2 + (ys - 14) ** 2 <= 144] = 2
+    t = Tunnel(TunnelConfig(reynolds=100_000, floor="moving"), Body(labels, ("plate", "pole")))
+    t.step(5000)
+    _, ux, uy = t.fields()
+    assert np.hypot(ux, uy).max() < 0.45
+
+
+def test_no_checkerboard_ripples_in_thin_air() -> None:
+    """Undisturbed air ahead of the body must stay smooth."""
+    t = Tunnel(TunnelConfig(reynolds=30_000, length=48), cylinder_body(400, 160, 124, 80, 48))
+    t.step(3000)
+    ahead = t.fields()[1][:, 5:50] / t.config.u0
+    ripple = np.abs(np.diff(ahead, 2, axis=0)).mean() + np.abs(np.diff(ahead, 2, axis=1)).mean()
+    assert ripple < 0.006
+
+
+def test_heat_flux_rate_slides_smoothly() -> None:
+    rates = [kernels.heat_flux_rate(t) for t in np.linspace(0.5001, 1.0, 200)]
+    assert all(0 < r < 2 for r in rates)
+    assert np.abs(np.diff(rates[20:])).max() < 0.1
+    # The exact "magic" value for thick air: 1 / (1/2 + 3/16 / (tau - 1/2))
+    assert kernels.heat_flux_rate(1.0) == pytest.approx(1 / (0.5 + 0.375))

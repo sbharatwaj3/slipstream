@@ -10,7 +10,7 @@ from slipstream.aero import runner
 from slipstream.aero.runner import AeroResult, FlowPicture, Progress
 from slipstream.aero.surrogate import Guess, Surrogate, default_surrogate
 from slipstream.race.car import CarDesign
-from slipstream.shapes.scene import Setup
+from slipstream.shapes.scene import Setup, default_setup
 from slipstream.shapes.shape import Part, Shape
 from slipstream.store.db import Store
 
@@ -57,6 +57,12 @@ class Lab:
     def quick(self, shape: Shape, setup: Setup) -> AeroResult:
         """Just the numbers; the signature sweeps expect."""
         return self.run_shape(shape, setup)[0]
+
+    def measured(self, shape: Shape) -> AeroResult | None:
+        """The stored result for exactly this outline at its usual settings, if any."""
+        setup = default_setup(shape)
+        key = runner.run_key(shape.parts(), setup, *runner.default_steps(setup))
+        return self.store.cached_run(key)
 
     # ---- the race car -------------------------------------------------------
 

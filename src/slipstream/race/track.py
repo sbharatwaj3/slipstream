@@ -183,6 +183,8 @@ def from_drawing(name: str, points: Array, length: float = 4200.0, altitude: flo
     smooth = closed_spline(pts)
     around = float(np.linalg.norm(np.roll(smooth, -1, axis=0) - smooth, axis=1).sum())
     scaled = (pts - pts.mean(axis=0)) * length / around
+    rough = Track(name, tuple((float(x), float(y)) for x, y in scaled))
+    scaled *= length / rough.length  # the racing line is a slightly different curve
     return Track(name, tuple((round(float(x), 2), round(float(y), 2)) for x, y in scaled), altitude)
 
 
