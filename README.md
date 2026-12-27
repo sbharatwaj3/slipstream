@@ -1,6 +1,6 @@
 # Slipstream
 
-**Install** (from this folder):
+**Install** (from this folder, the one with `pyproject.toml` in it):
 
 ```sh
 pipx install .
@@ -12,8 +12,9 @@ pipx install .
 slipstream
 ```
 
-No `pipx` yet, or want the first launch to be quick? Run `sh install.sh` instead. It does the
-same install, then gets the solver ready.
+No `pipx` yet, or want the first launch to be quick? On Mac or Linux run `sh install.sh`
+instead. It does the same install, then gets the solver ready. On Windows, get pipx with
+`py -m pip install --user pipx`, then run `slipstream --warmup` after installing.
 
 ![The wind tunnel screen](docs/tunnel.png)
 

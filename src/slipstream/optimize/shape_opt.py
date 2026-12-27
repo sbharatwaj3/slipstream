@@ -112,8 +112,10 @@ def make_pool(workers: int | None = None) -> ProcessPoolExecutor:
     count = workers or max(1, min(8, os.cpu_count() or 1))
     # While the app is on screen, sys.stderr is a stand-in with no real file behind it,
     # and Python's process helper refuses to start with that. Lend it the real one.
-    with contextlib.redirect_stderr(sys.__stderr__):
-        resource_tracker.ensure_running()
+    # Windows has no such helper (and starting it there is an error).
+    if sys.platform != "win32":
+        with contextlib.redirect_stderr(sys.__stderr__):
+            resource_tracker.ensure_running()
     return ProcessPoolExecutor(
         count, mp_context=get_context("spawn"), initializer=set_threads, initargs=(1,)
     )

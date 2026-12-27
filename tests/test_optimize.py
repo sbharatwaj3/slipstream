@@ -179,3 +179,11 @@ def test_worker_processes_start_while_the_app_owns_the_screen(tmp_path: Path) ->
     )
     out = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, timeout=60)
     assert out.stdout.strip() == "[3, 4]"
+
+
+def test_windows_never_starts_the_unix_only_helper(monkeypatch: pytest.MonkeyPatch) -> None:
+    started: list[int] = []
+    monkeypatch.setattr(shape_opt.resource_tracker, "ensure_running", lambda: started.append(1))
+    monkeypatch.setattr(sys, "platform", "win32")
+    shape_opt.make_pool(1).shutdown()
+    assert started == []
