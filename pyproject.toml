@@ -1,0 +1,64 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "slipstream"
+version = "1.0.0"
+description = "A terminal wind tunnel and race car aero game with a live 2D fluid solver"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+  "textual>=1.0",
+  "rich>=13.7",
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "pillow>=10.0",
+  "numba>=0.60; python_version < '3.15'",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8",
+  "pytest-asyncio>=0.23",
+  "pytest-xdist>=3.5",
+  "hypothesis>=6.100",
+  "ruff>=0.5",
+  "mypy>=1.10",
+  "scipy-stubs",
+]
+
+[project.scripts]
+slipstream = "slipstream.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/slipstream"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-q"
+markers = [
+  "validation: compares the solver with textbook flows (slower)",
+  "perf: speed benchmarks, run on a quiet machine",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003", "RUF012", "SIM108"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["src/slipstream"]
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["numba.*"]
+ignore_missing_imports = true
